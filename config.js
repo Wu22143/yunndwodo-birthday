@@ -25,6 +25,8 @@ window.BIRTHDAY_CONFIG = {
 
   // 背景音樂（把 mp3 放進 assets/ 後填路徑，例如 "assets/music.mp3"；留空 = 沒有音樂）
   music: "",
+  // 沒有放音樂檔時，用程式演奏音樂盒版〈生日快樂歌〉（false = 關閉）
+  musicBox: true,
 
   // ---- 開場 ----
   heroTitle: "Happy Birthday",

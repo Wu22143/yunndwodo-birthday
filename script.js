@@ -117,6 +117,8 @@
 
   const bgm = $("#bgm");
   if (C.music) { bgm.src = C.music; $("#musicBtn").hidden = false; }
+  const box = !C.music && C.musicBox ? createMusicBox() : null;
+  if (box) $("#musicBtn").hidden = false;
 
   $("#openBtn").addEventListener("click", (e) => {
     const btn = e.currentTarget;
@@ -124,6 +126,7 @@
     const r = btn.getBoundingClientRect();
     burst((r.left + r.width / 2) * DPR, (r.top + r.height / 2) * DPR, 180);
     if (C.music) bgm.play().catch(() => {});
+    if (box) box.start();
     setTimeout(() => {
       $("#intro").hidden = true;
       $("#main").hidden = false;
@@ -310,9 +313,86 @@
     e.currentTarget.classList.toggle("off", !snowOn);
   });
   $("#musicBtn").addEventListener("click", (e) => {
-    if (bgm.paused) { bgm.play().catch(() => {}); e.currentTarget.classList.remove("off"); }
-    else { bgm.pause(); e.currentTarget.classList.add("off"); }
+    const btn = e.currentTarget;
+    if (box) { btn.classList.toggle("off", !box.toggle()); return; }
+    if (bgm.paused) { bgm.play().catch(() => {}); btn.classList.remove("off"); }
+    else { bgm.pause(); btn.classList.add("off"); }
   });
+
+  /* ---------- 音樂盒〈生日快樂歌〉：Web Audio 即時合成，不需要音樂檔 ---------- */
+  function createMusicBox() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    const BEAT = 0.46; // 一拍幾秒
+    const GAP = 2.2; // 每輪之間停幾秒
+    const C3 = [48, 52, 55], G3 = [43, 47, 50, 53], F3 = [41, 45, 48];
+    // [旋律音高(MIDI), 拍數, 伴奏和弦]
+    const SONG = [
+      [67, .75], [67, .25],
+      [69, 1, C3], [67, 1], [72, 1],
+      [71, 2, G3], [67, .75], [67, .25],
+      [69, 1, G3], [67, 1], [74, 1],
+      [72, 2, C3], [67, .75], [67, .25],
+      [79, 1, C3], [76, 1], [72, 1],
+      [71, 1, F3], [69, 1.6], [77, .75], [77, .25],
+      [76, 1, C3], [72, 1], [74, 1, G3],
+      [72, 3, C3],
+    ];
+    let ac, master, timer, i = 0, next = 0, on = false;
+    const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+
+    // 一個音：基音 + 高八度泛音，快起音、慢慢衰減，像音樂盒的鐵片
+    function pling(midi, t, vol, len) {
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(vol, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      g.connect(master);
+      [[1, 1], [2, 0.35], [4.01, 0.08]].forEach(([mul, amp]) => {
+        const o = ac.createOscillator();
+        const og = ac.createGain();
+        o.type = "sine";
+        o.frequency.value = hz(midi) * mul;
+        og.gain.value = amp;
+        o.connect(og).connect(g);
+        o.start(t);
+        o.stop(t + len + 0.05);
+      });
+    }
+
+    function schedule() {
+      while (next < ac.currentTime + 0.35) {
+        const [m, beats, chord] = SONG[i];
+        pling(m + 12, next, 0.22, 1.8);
+        if (chord) chord.forEach((c, k) => pling(c + 12, next + k * 0.03, 0.06, 2.4));
+        next += beats * BEAT;
+        i++;
+        if (i === SONG.length) { i = 0; next += GAP; }
+      }
+    }
+
+    return {
+      start() {
+        if (on) return;
+        if (!ac) {
+          ac = new AC();
+          master = ac.createGain();
+          master.gain.value = 0.55;
+          master.connect(ac.destination);
+          next = ac.currentTime + 0.4;
+        }
+        ac.resume();
+        on = true;
+        timer = setInterval(schedule, 100);
+        schedule();
+      },
+      toggle() {
+        if (on) { on = false; clearInterval(timer); ac.suspend(); }
+        else this.start();
+        return on;
+      },
+    };
+  }
 
   /* ---------- Tap anywhere for little hearts ---------- */
   const HEARTS = ["💗", "💖", "☁️", "✨", "💜"];
