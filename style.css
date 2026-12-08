@@ -347,8 +347,18 @@ main { position: relative; z-index: 2; animation: fadeIn 1.2s ease both; }
 .fab button:hover { transform: scale(1.1); }
 
 /* Floating hearts on tap */
-.tap-heart { position: fixed; z-index: 70; pointer-events: none; font-size: 1.4rem; animation: floatUp 1s ease-out forwards; }
-@keyframes floatUp { to { transform: translate(-50%, -80px) scale(1.4); opacity: 0; } }
+.tap-heart { position: fixed; z-index: 70; pointer-events: none; font-size: 1.4rem; animation: floatUp 1s ease-out both; }
+@keyframes floatUp { from { transform: translate(-50%, 0); } to { transform: translate(calc(-50% + var(--dx, 0px)), -80px) scale(1.4); opacity: 0; } }
+.tap-heart.meow {
+  font-size: 1.1rem; color: var(--pink-600); background: #fff; padding: 2px 12px;
+  border-radius: 999px; box-shadow: var(--shadow); animation-duration: 1.3s;
+}
+
+/* 摸摸奶凍捲 */
+.polaroid { cursor: pointer; user-select: none; -webkit-user-select: none; }
+.polaroid img { -webkit-user-drag: none; }
+.polaroid.wiggle { animation: petWiggle .5s ease; }
+@keyframes petWiggle { 0%, 100% { transform: scale(1.03); } 25% { transform: scale(1.06) rotate(-2deg); } 75% { transform: scale(1.06) rotate(2deg); } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }

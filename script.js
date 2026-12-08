@@ -317,13 +317,31 @@
   /* ---------- Tap anywhere for little hearts ---------- */
   const HEARTS = ["💗", "💖", "☁️", "✨", "💜"];
   document.addEventListener("pointerdown", (e) => {
-    if ($("#main").hidden || e.target.closest("button, a, .candle, .envelope")) return;
+    if ($("#main").hidden || e.target.closest("button, a, .candle, .envelope, .polaroid")) return;
+    popEmoji(e.clientX, e.clientY, HEARTS[(Math.random() * HEARTS.length) | 0]);
+  });
+  function popEmoji(x, y, text, dx = 0, delay = 0, cls = "") {
     const h = document.createElement("span");
-    h.className = "tap-heart";
-    h.textContent = HEARTS[(Math.random() * HEARTS.length) | 0];
-    h.style.left = e.clientX + "px";
-    h.style.top = e.clientY + "px";
+    h.className = "tap-heart " + cls;
+    h.textContent = text;
+    h.style.left = x + "px";
+    h.style.top = y + "px";
+    h.style.setProperty("--dx", dx + "px");
+    h.style.animationDelay = delay + "ms";
     document.body.appendChild(h);
-    setTimeout(() => h.remove(), 1000);
+    setTimeout(() => h.remove(), 1200 + delay);
+  }
+
+  /* ---------- 摸摸奶凍捲：冒出貓掌和愛心 ---------- */
+  const polaroid = $(".polaroid");
+  let pets = 0;
+  polaroid.addEventListener("pointerdown", (e) => {
+    pets++;
+    const PAWS = ["🐾", "💗", "🐾", "💖", "🐾"];
+    PAWS.forEach((p, i) => popEmoji(e.clientX, e.clientY, p, (i - 2) * 26, i * 60));
+    if (pets % 3 === 0) popEmoji(e.clientX, e.clientY - 30, "喵～", 0, 0, "meow");
+    polaroid.classList.remove("wiggle");
+    void polaroid.offsetWidth;
+    polaroid.classList.add("wiggle");
   });
 })();
