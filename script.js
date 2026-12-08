@@ -29,7 +29,7 @@
   const rand = (a, b) => a + Math.random() * (b - a);
 
   function addSnow() {
-    parts.push({ type: "snow", x: rand(0, W), y: -10, r: rand(1.5, 4) * DPR, vx: rand(-0.3, 0.3) * DPR, vy: rand(0.5, 1.4) * DPR, life: Infinity });
+    parts.push({ type: "snow", x: rand(0, W), y: -10, r: rand(1.2, 3.2) * DPR, vx: rand(-0.3, 0.3) * DPR, vy: rand(0.5, 1.4) * DPR, life: Infinity });
   }
   function burst(x = W / 2, y = H / 2, n = 120) {
     for (let i = 0; i < n; i++) {
@@ -64,13 +64,13 @@
   }
   function tick() {
     ctx.clearRect(0, 0, W, H);
-    if (snowOn && Math.random() < 0.35) addSnow();
+    if (snowOn && Math.random() < (innerWidth < 700 ? 0.07 : 0.12)) addSnow();
     for (let i = parts.length - 1; i >= 0; i--) {
       const p = parts[i];
       if (p.type === "snow") {
         p.x += p.vx + Math.sin(p.y / (40 * DPR)) * 0.3 * DPR;
         p.y += p.vy;
-        ctx.fillStyle = "rgba(255,255,255,.9)";
+        ctx.fillStyle = "rgba(255,255,255,.8)";
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         ctx.fill();
