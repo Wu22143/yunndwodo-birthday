@@ -144,7 +144,7 @@ main { position: relative; z-index: 2; animation: fadeIn 1.2s ease both; }
   background: linear-gradient(90deg, var(--pink-600), var(--lav-400), var(--pink-400));
   -webkit-background-clip: text; background-clip: text; color: transparent;
   display: inline-block; line-height: 1.4;
-  padding: 0 .2em .12em; /* 讓 p、y 的尾巴也塗得到漸層 */
+  padding: 0 .2em .32em; margin-bottom: -.2em; /* 讓 p、y 的尾巴也塗得到漸層 */
 }
 .hero-name {
   font-size: clamp(3rem, 14vw, 7rem); color: #fff;
