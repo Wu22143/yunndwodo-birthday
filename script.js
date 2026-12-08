@@ -122,20 +122,68 @@
 
   $("#openBtn").addEventListener("click", (e) => {
     const btn = e.currentTarget;
-    btn.classList.add("pop");
     const r = btn.getBoundingClientRect();
-    burst((r.left + r.width / 2) * DPR, (r.top + r.height / 2) * DPR, 180);
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
     if (C.music) bgm.play().catch(() => {});
     if (box) box.start();
-    setTimeout(() => {
-      $("#intro").hidden = true;
-      $("#main").hidden = false;
-      $("#fab").hidden = false;
-      scrollTo(0, 0);
-      rain(200);
-      observeBlocks();
-    }, 600);
+    btn.disabled = true;
+    // 雲朵化成霧氣慢慢散開，後面的生日畫面跟著露出來
+    const intro = $("#intro");
+    intro.classList.add("dissolving");
+    $("#main").hidden = false;
+    $("#fab").hidden = false;
+    scrollTo(0, 0);
+    dissolveCloud(btn, r);
+    setTimeout(() => burst(cx * DPR, cy * DPR, 160), 1000);
+    setTimeout(() => rain(200), 1600);
+    setTimeout(() => { intro.hidden = true; intro.classList.remove("dissolving"); }, 3800);
+    observeBlocks();
   });
+
+  function dissolveCloud(btn, r) {
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    // 禮物和文字先淡出；雲本身慢慢膨脹、變模糊、變透明
+    btn.querySelectorAll(".gift, .big-cloud-text").forEach((el) =>
+      el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, fill: "forwards" })
+    );
+    btn.animate(
+      [
+        { transform: "scale(1)", filter: "blur(0px)", opacity: 1 },
+        { transform: "scale(1.35)", filter: "blur(6px)", opacity: 0.8, offset: 0.35 },
+        { transform: "scale(1.9)", filter: "blur(18px)", opacity: 0 },
+      ],
+      { duration: 2200, easing: "ease-out", fill: "forwards" }
+    );
+    // 同時從雲裡飄出一縷一縷柔軟的霧，往四周散開、淡掉
+    const layer = document.createElement("div");
+    layer.className = "cloud-scatter";
+    document.body.appendChild(layer);
+    const small = innerWidth < 700;
+    const N = small ? 24 : 36;
+    const far = Math.hypot(innerWidth, innerHeight) * 0.55;
+    for (let i = 0; i < N; i++) {
+      const m = document.createElement("span");
+      m.className = "mist";
+      const size = rand(140, 280) * (small ? 0.75 : 1);
+      m.style.width = m.style.height = size + "px";
+      layer.appendChild(m);
+      const a = rand(0, Math.PI * 2);
+      const k = Math.sqrt(Math.random());
+      const x0 = cx + Math.cos(a) * r.width * 0.42 * k;
+      const y0 = cy + Math.sin(a) * r.height * 0.42 * k;
+      const d = far * rand(0.45, 0.9);
+      const x1 = x0 + Math.cos(a) * d, y1 = y0 + Math.sin(a) * d * 0.8 - rand(0, 40);
+      m.animate(
+        [
+          { transform: `translate(${x0}px, ${y0}px) translate(-50%, -50%) scale(.6)`, opacity: 0 },
+          { transform: `translate(${x0}px, ${y0}px) translate(-50%, -50%) scale(.9)`, opacity: 0.9, offset: 0.12 },
+          { transform: `translate(${x1}px, ${y1}px) translate(-50%, -50%) scale(2.4)`, opacity: 0 },
+        ],
+        { duration: rand(2600, 3600), delay: rand(0, 250), easing: "cubic-bezier(.2,.6,.3,1)", fill: "both" }
+      );
+    }
+    setTimeout(() => layer.remove(), 4200);
+  }
 
   /* ---------- Hero ---------- */
   $("#heroDate").textContent = `${by}.${String(bm).padStart(2, "0")}.${String(bd).padStart(2, "0")} ☁️ BIRTHDAY`;

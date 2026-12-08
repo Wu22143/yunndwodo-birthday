@@ -96,6 +96,16 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .big-cloud-text { font-size: 1.15rem; color: var(--ink); margin-top: 18px; }
 .big-cloud-text small { color: var(--pink-600); font-size: .95rem; }
 .big-cloud.pop { transform: scale(1.6); opacity: 0; }
+
+/* 開場：雲朵化成霧氣散開 */
+#intro.dissolving { position: fixed; inset: 0; z-index: 47; pointer-events: none; }
+.cloud-scatter { position: fixed; inset: 0; z-index: 48; pointer-events: none; overflow: hidden; }
+.mist {
+  position: absolute; left: 0; top: 0; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,.95) 0%, rgba(255,255,255,.75) 30%, rgba(255,255,255,.3) 55%, rgba(255,255,255,0) 70%);
+  filter: blur(4px);
+  will-change: transform, opacity;
+}
 @keyframes bob { 0%,100% { translate: 0 0; } 50% { translate: 0 -12px; } }
 @keyframes wiggle { 0%,100% { rotate: -8deg; } 50% { rotate: 8deg; } }
 
