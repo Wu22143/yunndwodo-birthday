@@ -1,0 +1,311 @@
+(() => {
+  const C = window.BIRTHDAY_CONFIG;
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => document.querySelectorAll(s);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  /* ---------- Fill in shared text ---------- */
+  $$("[data-name]").forEach((el) => (el.textContent = C.name));
+  $$("[data-nick]").forEach((el) => (el.textContent = C.nickname));
+
+  const [by, bm, bd] = C.birthday.split("-").map(Number);
+  const birthday = new Date(by, bm - 1, bd);
+
+  /* ---------- Particle canvas (snow / confetti / hearts) ---------- */
+  const cv = $("#fx");
+  const ctx = cv.getContext("2d");
+  let W, H, DPR;
+  const resize = () => {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = cv.width = innerWidth * DPR;
+    H = cv.height = innerHeight * DPR;
+  };
+  resize();
+  addEventListener("resize", resize);
+
+  const parts = [];
+  let snowOn = true;
+  const COLORS = ["#ff8fb8", "#e85d93", "#b9a2ff", "#ffcf6e", "#9146ff", "#ffffff", "#8fd3ff"];
+  const rand = (a, b) => a + Math.random() * (b - a);
+
+  function addSnow() {
+    parts.push({ type: "snow", x: rand(0, W), y: -10, r: rand(1.5, 4) * DPR, vx: rand(-0.3, 0.3) * DPR, vy: rand(0.5, 1.4) * DPR, life: Infinity });
+  }
+  function burst(x = W / 2, y = H / 2, n = 120) {
+    for (let i = 0; i < n; i++) {
+      const a = rand(0, Math.PI * 2), s = rand(4, 13) * DPR;
+      parts.push({
+        type: Math.random() < 0.2 ? "heart" : "confetti",
+        x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 4 * DPR,
+        w: rand(6, 11) * DPR, h: rand(3, 6) * DPR, rot: rand(0, 6), vr: rand(-0.3, 0.3),
+        c: COLORS[(Math.random() * COLORS.length) | 0], life: rand(90, 160),
+      });
+    }
+  }
+  function rain(n = 160) {
+    for (let i = 0; i < n; i++) {
+      parts.push({
+        type: Math.random() < 0.25 ? "heart" : "confetti",
+        x: rand(0, W), y: rand(-H, 0), vx: rand(-1, 1) * DPR, vy: rand(2, 5) * DPR,
+        w: rand(6, 11) * DPR, h: rand(3, 6) * DPR, rot: rand(0, 6), vr: rand(-0.2, 0.2),
+        c: COLORS[(Math.random() * COLORS.length) | 0], life: 400, noGrav: true,
+      });
+    }
+  }
+  function drawHeart(x, y, s, c) {
+    ctx.fillStyle = c;
+    ctx.beginPath();
+    ctx.moveTo(x, y + s * 0.3);
+    ctx.bezierCurveTo(x, y, x - s / 2, y, x - s / 2, y + s * 0.3);
+    ctx.bezierCurveTo(x - s / 2, y + s * 0.6, x, y + s * 0.8, x, y + s);
+    ctx.bezierCurveTo(x, y + s * 0.8, x + s / 2, y + s * 0.6, x + s / 2, y + s * 0.3);
+    ctx.bezierCurveTo(x + s / 2, y, x, y, x, y + s * 0.3);
+    ctx.fill();
+  }
+  function tick() {
+    ctx.clearRect(0, 0, W, H);
+    if (snowOn && Math.random() < 0.35) addSnow();
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i];
+      if (p.type === "snow") {
+        p.x += p.vx + Math.sin(p.y / (40 * DPR)) * 0.3 * DPR;
+        p.y += p.vy;
+        ctx.fillStyle = "rgba(255,255,255,.9)";
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        if (p.y > H + 10) parts.splice(i, 1);
+        continue;
+      }
+      if (!p.noGrav) { p.vy += 0.25 * DPR; p.vx *= 0.98; }
+      p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life--;
+      ctx.globalAlpha = Math.min(1, p.life / 40);
+      if (p.type === "heart") drawHeart(p.x, p.y, p.w * 1.6, p.c);
+      else {
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+        ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+      if (p.life <= 0 || p.y > H + 40) parts.splice(i, 1);
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  /* ---------- Flow: countdown → opening → main ---------- */
+  const preview = new URLSearchParams(location.search).has("preview");
+  const locked = C.lockUntilBirthday && !preview && Date.now() < birthday.getTime();
+
+  if (locked) startCountdown();
+  else $("#intro").hidden = false;
+
+  function startCountdown() {
+    $("#lock").hidden = false;
+    const pad = (n) => String(n).padStart(2, "0");
+    const update = () => {
+      let ms = birthday.getTime() - Date.now();
+      if (ms <= 0) { location.reload(); return; }
+      const s = Math.floor(ms / 1000);
+      $("#cd-d").textContent = Math.floor(s / 86400);
+      $("#cd-h").textContent = pad(Math.floor((s % 86400) / 3600));
+      $("#cd-m").textContent = pad(Math.floor((s % 3600) / 60));
+      $("#cd-s").textContent = pad(s % 60);
+    };
+    update();
+    setInterval(update, 1000);
+  }
+
+  const bgm = $("#bgm");
+  if (C.music) { bgm.src = C.music; $("#musicBtn").hidden = false; }
+
+  $("#openBtn").addEventListener("click", (e) => {
+    const btn = e.currentTarget;
+    btn.classList.add("pop");
+    const r = btn.getBoundingClientRect();
+    burst((r.left + r.width / 2) * DPR, (r.top + r.height / 2) * DPR, 180);
+    if (C.music) bgm.play().catch(() => {});
+    setTimeout(() => {
+      $("#intro").hidden = true;
+      $("#main").hidden = false;
+      $("#fab").hidden = false;
+      scrollTo(0, 0);
+      rain(200);
+      observeBlocks();
+    }, 600);
+  });
+
+  /* ---------- Hero ---------- */
+  $("#heroDate").textContent = `${by}.${String(bm).padStart(2, "0")}.${String(bd).padStart(2, "0")} ☁️ BIRTHDAY`;
+  $("#heroTitle").textContent = C.heroTitle;
+  $("#heroSub").textContent = C.heroSubtitle;
+
+  /* ---------- Cake ---------- */
+  const candlesEl = $("#candles");
+  function buildCandles() {
+    candlesEl.innerHTML = "";
+    for (let i = 0; i < C.candles; i++) {
+      const c = document.createElement("div");
+      c.className = "candle";
+      c.innerHTML = '<span class="flame"></span>';
+      c.addEventListener("click", () => blowOut(c));
+      candlesEl.appendChild(c);
+    }
+  }
+  function blowOut(c) {
+    if (c.classList.contains("out")) return;
+    c.classList.add("out");
+    if (!candlesEl.querySelector(".candle:not(.out)")) allOut();
+  }
+  function allOut() {
+    stopMic();
+    $("#wishMsg").hidden = false;
+    $("#relightBtn").hidden = false;
+    const r = candlesEl.getBoundingClientRect();
+    burst((r.left + r.width / 2) * DPR, r.top * DPR, 200);
+    setTimeout(() => rain(150), 300);
+  }
+  $("#relightBtn").addEventListener("click", () => {
+    buildCandles();
+    $("#wishMsg").hidden = true;
+    $("#relightBtn").hidden = true;
+  });
+  buildCandles();
+
+  // Microphone blowing: blow out one candle for every short stretch of loud volume
+  let micStream, micRAF;
+  $("#micBtn").addEventListener("click", async () => {
+    if (micStream) { stopMic(); return; }
+    try {
+      micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch {
+      alert("沒辦法使用麥克風，直接點蠟燭也可以吹熄喔 🕯️");
+      return;
+    }
+    const btn = $("#micBtn");
+    btn.classList.add("listening");
+    btn.textContent = "🎤 對著麥克風吹氣…";
+    const ac = new (window.AudioContext || window.webkitAudioContext)();
+    const an = ac.createAnalyser();
+    an.fftSize = 512;
+    ac.createMediaStreamSource(micStream).connect(an);
+    const buf = new Uint8Array(an.fftSize);
+    let loud = 0;
+    const loop = () => {
+      an.getByteTimeDomainData(buf);
+      let sum = 0;
+      for (const v of buf) sum += (v - 128) ** 2;
+      const rms = Math.sqrt(sum / buf.length);
+      loud = rms > 18 ? loud + 1 : Math.max(0, loud - 1);
+      if (loud > 8) {
+        const lit = candlesEl.querySelector(".candle:not(.out)");
+        if (lit) blowOut(lit);
+        loud = 0;
+      }
+      micRAF = requestAnimationFrame(loop);
+    };
+    loop();
+    micStream._ac = ac;
+  });
+  function stopMic() {
+    if (!micStream) return;
+    cancelAnimationFrame(micRAF);
+    micStream.getTracks().forEach((t) => t.stop());
+    micStream._ac && micStream._ac.close();
+    micStream = null;
+    const btn = $("#micBtn");
+    btn.classList.remove("listening");
+    btn.textContent = "🎤 用麥克風吹";
+  }
+
+  /* ---------- Timeline ---------- */
+  $("#timelineList").innerHTML = C.timeline
+    .map((t) => `<li><div class="t-date">${esc(t.date)}</div><div class="t-title">${esc(t.title)}</div><div class="t-text">${esc(t.text)}</div></li>`)
+    .join("");
+
+  /* ---------- Blessing with 奶凍捲 ---------- */
+  const B = C.blessing;
+  if (B && B.photo) {
+    $("#blessing").hidden = false;
+    $("#blessingTitle").textContent = B.title;
+    $("#blessingImg").src = B.photo;
+    $("#blessingImg").alt = B.photoCaption || "";
+    $("#blessingCaption").textContent = B.photoCaption || "";
+    $("#blessingMsg").textContent = B.message || "";
+    $("#blessingMsg").hidden = !B.message;
+  }
+
+  /* ---------- Gallery ---------- */
+  if (C.gallery && C.gallery.length) {
+    $("#gallery").hidden = false;
+    if (C.galleryTitle) $("#galleryTitle").textContent = C.galleryTitle;
+    $("#galleryGrid").innerHTML = C.gallery
+      .map((g, i) => `<figure data-i="${i}"><img src="${esc(g.src)}" alt="${esc(g.caption || "")}" loading="lazy" /><figcaption>${esc(g.caption || "")}${g.author ? " · " + esc(g.author) : ""}</figcaption></figure>`)
+      .join("");
+    const lb = $("#lightbox");
+    $("#galleryGrid").addEventListener("click", (e) => {
+      const f = e.target.closest("figure");
+      if (!f) return;
+      const g = C.gallery[f.dataset.i];
+      lb.querySelector("img").src = g.src;
+      lb.querySelector("p").textContent = [g.caption, g.author].filter(Boolean).join(" · ");
+      lb.hidden = false;
+    });
+    lb.addEventListener("click", () => (lb.hidden = true));
+  }
+
+  /* ---------- Letter ---------- */
+  $("#letterTitle").textContent = "💌 " + C.letterTitle;
+  $("#paper").innerHTML = `<p style="color:var(--pink-600)">${esc(C.letter[0] || "")}</p><p>${esc((C.letter[1] || "").slice(0, 40))}…</p>`;
+  const env = $("#envelope");
+  const openEnv = () => {
+    if (env.classList.contains("open")) return;
+    env.classList.add("open");
+    $("#envHint").hidden = true;
+    setTimeout(() => {
+      const full = document.createElement("div");
+      full.className = "letter-full";
+      full.innerHTML = C.letter.map((p) => `<p>${esc(p)}</p>`).join("") + `<p class="sign">By ${esc(C.fromName)}</p>`;
+      env.after(full);
+      full.scrollIntoView({ behavior: "smooth", block: "start" });
+      rain(120);
+    }, 1300);
+  };
+  env.addEventListener("click", openEnv);
+  env.addEventListener("keydown", (e) => (e.key === "Enter" || e.key === " ") && openEnv());
+
+  /* ---------- Footer ---------- */
+  $("#links").innerHTML = C.links.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join("");
+  $("#footerText").textContent = C.footerText;
+
+  /* ---------- Fade in on scroll ---------- */
+  function observeBlocks() {
+    const io = new IntersectionObserver(
+      (es) => es.forEach((e) => e.isIntersecting && (e.target.classList.add("show"), io.unobserve(e.target))),
+      { threshold: 0.12 }
+    );
+    $$(".block").forEach((b) => io.observe(b));
+  }
+
+  /* ---------- Floating buttons ---------- */
+  $("#snowBtn").addEventListener("click", (e) => {
+    snowOn = !snowOn;
+    e.currentTarget.classList.toggle("off", !snowOn);
+  });
+  $("#musicBtn").addEventListener("click", (e) => {
+    if (bgm.paused) { bgm.play().catch(() => {}); e.currentTarget.classList.remove("off"); }
+    else { bgm.pause(); e.currentTarget.classList.add("off"); }
+  });
+
+  /* ---------- Tap anywhere for little hearts ---------- */
+  const HEARTS = ["💗", "💖", "☁️", "✨", "💜"];
+  document.addEventListener("pointerdown", (e) => {
+    if ($("#main").hidden || e.target.closest("button, a, .candle, .envelope")) return;
+    const h = document.createElement("span");
+    h.className = "tap-heart";
+    h.textContent = HEARTS[(Math.random() * HEARTS.length) | 0];
+    h.style.left = e.clientX + "px";
+    h.style.top = e.clientY + "px";
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 1000);
+  });
+})();

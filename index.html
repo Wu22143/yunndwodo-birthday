@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Happy Birthday 芸朵朵 ☁️💗</title>
+  <meta name="description" content="獻給芸朵朵的生日驚喜" />
+  <meta property="og:title" content="Happy Birthday 芸朵朵 ☁️💗" />
+  <meta property="og:description" content="點開來，有一朵雲要送給妳" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☁️</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;700&family=Pacifico&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Background: drifting clouds + particle canvas -->
+  <div class="sky" aria-hidden="true">
+    <span class="cloud c1"></span><span class="cloud c2"></span><span class="cloud c3"></span>
+    <span class="cloud c4"></span><span class="cloud c5"></span>
+  </div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <!-- ① Countdown lock screen -->
+  <section id="lock" class="screen" hidden>
+    <div class="lock-card">
+      <p class="eyebrow">還沒到喔，再等一下下</p>
+      <h1 class="lock-title">距離 <span data-nick></span> 的生日</h1>
+      <div class="countdown">
+        <div><b id="cd-d">0</b><small>天</small></div>
+        <div><b id="cd-h">0</b><small>時</small></div>
+        <div><b id="cd-m">0</b><small>分</small></div>
+        <div><b id="cd-s">0</b><small>秒</small></div>
+      </div>
+      <p class="hint">☁️ 雲朵正在慢慢飄過來…</p>
+    </div>
+  </section>
+
+  <!-- ② Opening: tap the cloud -->
+  <section id="intro" class="screen" hidden>
+    <button id="openBtn" class="big-cloud" aria-label="打開生日驚喜">
+      <span class="gift">🎁</span>
+      <span class="big-cloud-text">有一朵雲要送給 <span data-nick></span><br /><small>點我打開</small></span>
+    </button>
+  </section>
+
+  <!-- ③ Main content -->
+  <main id="main" hidden>
+    <header class="hero">
+      <p class="eyebrow" id="heroDate"></p>
+      <h1 class="hero-title"><span id="heroTitle"></span><span class="hero-name" data-name></span></h1>
+      <p class="hero-sub" id="heroSub"></p>
+      <a href="#cake" class="scroll-hint">往下滑 ↓</a>
+    </header>
+
+    <section id="cake" class="block">
+      <h2>🎂 許下願望並吹蠟燭許願</h2>
+      <p class="muted">點蠟燭把火吹熄，或是對著麥克風「呼～」</p>
+      <div class="cake-wrap">
+        <div class="cake">
+          <div class="candles" id="candles"></div>
+          <div class="tier top"><span class="drip"></span></div>
+          <div class="tier mid"><span class="drip"></span></div>
+          <div class="tier bot"></div>
+          <div class="plate"></div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn" id="micBtn">🎤 用麥克風吹</button>
+        <button class="btn ghost" id="relightBtn" hidden>🕯️ 再點一次</button>
+      </div>
+      <p class="wish-msg" id="wishMsg" hidden>✨ 願望已經飛上雲端了，一定會實現的！✨</p>
+    </section>
+
+    <section id="timeline" class="block">
+      <h2>☁️ 和 <span data-nick></span> 的這幾年</h2>
+      <ol class="timeline" id="timelineList"></ol>
+    </section>
+
+    <section id="blessing" class="block" hidden>
+      <h2 id="blessingTitle"></h2>
+      <div class="blessing">
+        <figure class="polaroid">
+          <span class="tape"></span>
+          <img id="blessingImg" alt="" />
+          <figcaption id="blessingCaption"></figcaption>
+        </figure>
+        <div class="bubble" id="blessingMsg"></div>
+      </div>
+    </section>
+
+    <section id="gallery" class="block" hidden>
+      <h2 id="galleryTitle">📸 相簿</h2>
+      <div class="gallery" id="galleryGrid"></div>
+    </section>
+
+    <section id="letter" class="block">
+      <h2 id="letterTitle"></h2>
+      <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="打開信封">
+        <div class="env-back"></div>
+        <div class="paper" id="paper"></div>
+        <div class="env-front"></div>
+        <div class="env-flap"></div>
+        <span class="seal">💗</span>
+      </div>
+      <p class="muted center" id="envHint">點信封打開</p>
+    </section>
+
+    <footer class="footer">
+      <div class="links" id="links"></div>
+      <p id="footerText"></p>
+    </footer>
+  </main>
+
+  <!-- Floating controls -->
+  <div class="fab" id="fab" hidden>
+    <button id="snowBtn" title="下雪開關" aria-label="下雪開關">❄️</button>
+    <button id="musicBtn" title="音樂開關" aria-label="音樂開關" hidden>🎵</button>
+  </div>
+  <audio id="bgm" loop preload="none"></audio>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox" hidden><img alt="" /><p></p></div>
+
+  <script src="config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
