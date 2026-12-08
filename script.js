@@ -138,6 +138,12 @@
   $("#heroDate").textContent = `${by}.${String(bm).padStart(2, "0")}.${String(bd).padStart(2, "0")} ☁️ BIRTHDAY`;
   $("#heroTitle").textContent = C.heroTitle;
   $("#heroSub").textContent = C.heroSubtitle;
+  if (C.heroImage) {
+    $("#heroArt").hidden = false;
+    $("#heroImg").src = C.heroImage;
+    $("#heroImg").alt = C.name;
+    $("#heroCredit").textContent = C.heroImageCredit || "";
+  }
 
   /* ---------- Cake ---------- */
   const candlesEl = $("#candles");
