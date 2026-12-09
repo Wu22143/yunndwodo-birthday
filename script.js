@@ -372,7 +372,7 @@
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
     const BEAT = 0.46; // 一拍幾秒
-    const GAP = 2.2; // 每輪之間停幾秒
+    const GAP = 3; // 每輪之間停幾秒
     const C3 = [48, 52, 55], G3 = [43, 47, 50, 53], F3 = [41, 45, 48];
     // [旋律音高(MIDI), 拍數, 伴奏和弦]
     const SONG = [
@@ -386,7 +386,31 @@
       [76, 1, C3], [72, 1], [74, 1, G3],
       [72, 3, C3],
     ];
-    let ac, master, timer, i = 0, next = 0, on = false;
+
+    // 編曲：前奏 → 第一段（音樂盒）→ 第二段（低一個八度、放慢），一輪大約 30 秒
+    // 每個音記成 { at: 第幾秒, m: 音高, v: 音量, len: 餘音長度 }
+    const EV = [];
+    let t = 0;
+    const add = (m, v, len, at = t) => EV.push({ at, m, v, len });
+    function arpeggio(bars, step) {
+      bars.forEach((notes) => notes.forEach((m) => { add(m, 0.1, 1.4); t += step; }));
+    }
+    function verse(oct, beat, style, vol) {
+      for (const [m, beats, chord] of SONG) {
+        add(m + oct, vol, 1.8);
+        if (chord && style === "block") chord.forEach((c, k) => add(c + 12, 0.06, 2.4, t + k * 0.03));
+        t += beats * beat;
+      }
+    }
+    const E = BEAT / 2; // 八分音符
+    arpeggio([[60, 64, 67, 72, 67, 64], [55, 59, 62, 65, 62, 59]], E);
+    verse(12, BEAT, "block", 0.22);
+    t += BEAT;
+    verse(0, BEAT * 1.15, "block", 0.26);
+    const TOTAL = t + 2.4;
+    EV.sort((a, b) => a.at - b.at); // 伴奏的音可能排在下一個旋律音之後，依時間排好
+
+    let ac, master, timer, i = 0, loopStart = 0, on = false;
     const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
     // 一個音：基音 + 高八度泛音，快起音、慢慢衰減，像音樂盒的鐵片
@@ -409,13 +433,11 @@
     }
 
     function schedule() {
-      while (next < ac.currentTime + 0.35) {
-        const [m, beats, chord] = SONG[i];
-        pling(m + 12, next, 0.22, 1.8);
-        if (chord) chord.forEach((c, k) => pling(c + 12, next + k * 0.03, 0.06, 2.4));
-        next += beats * BEAT;
+      while (loopStart + EV[i].at < ac.currentTime + 0.35) {
+        const e = EV[i];
+        pling(e.m, loopStart + e.at, e.v, e.len);
         i++;
-        if (i === SONG.length) { i = 0; next += GAP; }
+        if (i === EV.length) { i = 0; loopStart += TOTAL + GAP; }
       }
     }
 
@@ -427,7 +449,7 @@
           master = ac.createGain();
           master.gain.value = 0.55;
           master.connect(ac.destination);
-          next = ac.currentTime + 0.4;
+          loopStart = ac.currentTime + 0.4;
         }
         ac.resume();
         on = true;
