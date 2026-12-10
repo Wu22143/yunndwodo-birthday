@@ -193,7 +193,6 @@
     $("#heroArt").hidden = false;
     $("#heroImg").src = C.heroImage;
     $("#heroImg").alt = C.name;
-    $("#heroCredit").textContent = C.heroImageCredit || "";
   }
 
   /* ---------- Cake ---------- */

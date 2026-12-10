@@ -31,9 +31,8 @@ window.BIRTHDAY_CONFIG = {
   // ---- 開場 ----
   heroTitle: "Happy Birthday",
   heroSubtitle: "今天整片天空的雲，都是為妳飄來的 ☁️💗",
-  // 首頁立繪（留空 = 不顯示）與繪師標註
+  // 首頁立繪（留空 = 不顯示）
   heroImage: "assets/duoduo.webp",
-  heroImageCredit: "Illust @SuzukiUsana ・ Live2D @manjuuuuuu_",
 
   // ---- 時間軸：和朵朵的這幾年（可自由增減） ----
   timeline: [

@@ -140,7 +140,6 @@ main { position: relative; z-index: 2; animation: fadeIn 1.2s ease both; }
 .hero-art::before { top: 6%; left: -18px; font-size: 1.6rem; }
 .hero-art::after { top: 38%; right: -20px; font-size: 1.1rem; animation-delay: 1.2s; }
 @keyframes twinkleStar { 0%, 100% { opacity: .3; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.2); } }
-.hero-art figcaption { font-size: .75rem; color: var(--ink-soft); opacity: .85; }
 @media (max-width: 760px) {
   .hero-inner { flex-direction: column; gap: 18px; }
   .hero-art { order: 0; }
