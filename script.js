@@ -346,6 +346,29 @@
   $("#links").innerHTML = C.links.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join("");
   $("#footerText").textContent = C.footerText;
 
+  /* ---------- 最底部的珍珠奶茶：滑到底時奶茶漲上來，珍珠在裡面漂 ---------- */
+  const pearls = $("#pearls");
+  const nPearls = innerWidth < 700 ? 18 : 34;
+  for (let k = 0; k < nPearls; k++) {
+    const p = document.createElement("span");
+    const size = rand(15, 22);
+    p.className = "pearl";
+    // 珍珠沉在杯底：大多在下半部，偶爾幾顆浮高一點
+    p.style.cssText = `width:${size}px;height:${size}px;left:${rand(1, 98)}%;bottom:${(Math.random() ** 2 * 40 + 2).toFixed(1)}%;` +
+      `--d:${rand(2.5, 4.5).toFixed(2)}s;--delay:-${rand(0, 5).toFixed(2)}s;--sx:${rand(-4, 4).toFixed(1)}px`;
+    pearls.appendChild(p);
+  }
+  for (let k = 0; k < (innerWidth < 700 ? 5 : 9); k++) {
+    const b = document.createElement("span");
+    const size = rand(5, 10);
+    b.className = "bubble-up";
+    b.style.cssText = `width:${size}px;height:${size}px;left:${rand(3, 96)}%;bottom:${rand(10, 30)}%;` +
+      `--d:${rand(3.5, 6).toFixed(2)}s;--delay:-${rand(0, 6).toFixed(2)}s`;
+    pearls.appendChild(b);
+  }
+  const bobaIO = new IntersectionObserver((es) => es.forEach((e) => $("#boba").classList.toggle("fill", e.isIntersecting)), { threshold: 0.4 });
+  bobaIO.observe($(".footer"));
+
   /* ---------- Fade in on scroll ---------- */
   function observeBlocks() {
     const io = new IntersectionObserver(
