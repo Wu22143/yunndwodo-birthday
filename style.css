@@ -188,26 +188,18 @@ main { position: relative; z-index: 2; animation: fadeIn 1.2s ease both; }
 .btn.listening { background: var(--purple); box-shadow: 0 6px 0 #5a1fb8; animation: pulse 1s infinite; }
 
 /* ===== Cake ===== */
-.cake-wrap { display: flex; justify-content: center; padding-top: 70px; }
-.cake { position: relative; width: 260px; display: flex; flex-direction: column; align-items: center; }
-.tier { position: relative; border-radius: 14px 14px 8px 8px; overflow: hidden; }
-.tier.top { width: 150px; height: 60px; background: var(--cream); }
-.tier.mid { width: 210px; height: 70px; background: var(--pink-200); }
-.tier.bot { width: 260px; height: 80px; background: var(--pink-400);
-  background-image: radial-gradient(circle, #fff 3px, transparent 4px); background-size: 28px 28px; background-position: 6px 30px; }
-.drip {
-  position: absolute; left: 0; right: 0; top: 0; height: 22px;
-  background:
-    radial-gradient(circle at 10px 14px, var(--c) 10px, transparent 11px) 0 0/30px 30px repeat-x,
-    linear-gradient(var(--c), var(--c)) 0 0/100% 10px no-repeat;
-}
-.tier.top .drip { --c: var(--pink-400); }
-.tier.mid .drip { --c: #fff; }
-.plate { width: 300px; height: 16px; background: #fff; border-radius: 50%; margin-top: -4px; box-shadow: 0 6px 16px rgba(0,0,0,.08); }
-.candles { position: absolute; top: -62px; display: flex; gap: 14px; z-index: 2; }
+.cake-wrap { display: flex; justify-content: center; padding-top: 10px; }
+/* 蛋糕整張是一張 SVG 插畫，蠟燭疊在蛋糕頂面中間 */
+.cake { position: relative; width: min(320px, 88vw); }
+.cake-art { display: block; width: 100%; height: auto; filter: drop-shadow(0 14px 22px rgba(168, 51, 106, .14)); }
+.candles { position: absolute; left: 50%; top: calc((122 - 10) / 272 * 100%); translate: -50% -100%;
+  display: flex; align-items: flex-end; gap: 13px; z-index: 2; padding-bottom: 2px; }
+.candles .candle:nth-child(odd) { height: 50px; }
 .candle {
-  position: relative; width: 12px; height: 54px; border-radius: 4px;
-  background: repeating-linear-gradient(45deg, #fff 0 6px, var(--lav-400) 6px 12px);
+  position: relative; width: 11px; height: 56px; border-radius: 4px 4px 2px 2px;
+  background: linear-gradient(90deg, rgba(255,255,255,.5), transparent 45%, rgba(120,60,160,.12)),
+              repeating-linear-gradient(-40deg, #fff 0 5px, var(--lav-400) 5px 10px);
+  box-shadow: 0 2px 0 rgba(168,51,106,.12);
   cursor: pointer;
 }
 .candle::before { /* 燭芯 */
@@ -220,7 +212,8 @@ main { position: relative; z-index: 2; animation: fadeIn 1.2s ease both; }
   filter: drop-shadow(0 0 8px var(--gold));
   animation: flicker .25s ease-in-out infinite alternate;
   transform-origin: 50% 100%;
-  transition: opacity .3s, transform .3s;
+  rotate: calc(var(--lean, 0) * 50deg); scale: calc(1 + var(--lean, 0) * .1) calc(1 - var(--lean, 0) * .4);
+  transition: opacity .3s, transform .3s, rotate .08s linear, scale .08s linear;
 }
 .candle.out .flame { opacity: 0; transform: scale(.2) translateY(6px); }
 .candle.out::after { /* 煙 */

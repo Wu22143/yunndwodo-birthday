@@ -251,7 +251,7 @@
     ac.createMediaStreamSource(micStream).connect(an);
     const buf = new Float32Array(an.fftSize);
     // 前 0.5 秒先量環境音，門檻 = 環境音的幾倍，安靜的房間輕輕吹就會熄
-    let frames = 0, noise = 0, loud = 0;
+    let frames = 0, noise = 0, loud = 0, lean = 0;
     const loop = () => {
       an.getFloatTimeDomainData(buf);
       let sum = 0;
@@ -264,6 +264,10 @@
         return;
       }
       const threshold = Math.max(noise * 3, 0.02);
+      // 火焰跟著吹氣往旁邊倒：吹得越大力倒得越斜（0 ~ 1），放開就慢慢站回來
+      const target = Math.min(1, Math.max(0, (rms - noise * 1.5) / (threshold - noise * 1.5)));
+      lean += (target - lean) * (target > lean ? 0.5 : 0.15);
+      candlesEl.style.setProperty("--lean", lean.toFixed(3));
       loud = rms > threshold ? loud + 1 : Math.max(0, loud - 1);
       if (loud >= 4) {
         const lit = candlesEl.querySelector(".candle:not(.out)");
@@ -278,6 +282,7 @@
   function stopMic() {
     if (!micStream) return;
     cancelAnimationFrame(micRAF);
+    candlesEl.style.removeProperty("--lean");
     micStream.getTracks().forEach((t) => t.stop());
     micStream._ac && micStream._ac.close();
     micStream = null;
