@@ -329,6 +329,14 @@ main { position: relative; z-index: 2; animation: fadeIn 1.2s ease both; }
 .letter-full p + p { margin-top: 34px; }
 .letter-full p:first-child { color: var(--pink-600); font-weight: 700; }
 .letter-full .sign { text-align: right; color: var(--pink-600); margin-top: 34px; }
+.letter-full .rest { color: transparent; }
+.letter-full p.writing .typed::after { /* 正在寫的游標 */
+  content: ""; display: inline-block; width: 2px; height: 1.05em; margin-left: 2px; vertical-align: -.15em;
+  background: var(--pink-600); animation: caret .8s steps(1) infinite; }
+@keyframes caret { 50% { opacity: 0; } }
+.letter-full .skip-hint { display: block; text-align: center; margin-top: 18px; font-size: .78rem; color: var(--ink-soft); opacity: .7; transition: opacity .4s; }
+.letter-full.typed-all .skip-hint { opacity: 0; }
+.letter-full:not(.typed-all) { cursor: pointer; }
 
 /* ===== Footer ===== */
 .footer { position: relative; text-align: center; padding: 40px 16px 160px; color: var(--ink-soft); overflow: hidden; }

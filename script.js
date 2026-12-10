@@ -337,12 +337,51 @@
     setTimeout(() => {
       const full = document.createElement("div");
       full.className = "letter-full";
-      full.innerHTML = C.letter.map((p) => `<p>${esc(p)}</p>`).join("") + `<p class="sign">By ${esc(C.fromName)}</p>`;
+      const paras = [...C.letter, `By ${C.fromName}`];
+      full.innerHTML = paras.map((p, i) => `<p${i === paras.length - 1 ? ' class="sign"' : ""}></p>`).join("") +
+        '<small class="skip-hint">點信紙可以直接看完</small>';
       env.after(full);
       full.scrollIntoView({ behavior: "smooth", block: "start" });
-      rain(120);
+      typeLetter(full, paras);
     }, 1300);
   };
+
+  // 打字效果：一個字一個字寫出來。還沒打到的字先用透明文字佔位，信紙高度不會一直跳
+  function typeLetter(full, paras) {
+    const ps = [...full.querySelectorAll("p")];
+    const seg = window.Intl && Intl.Segmenter ? new Intl.Segmenter("zh", { granularity: "grapheme" }) : null;
+    const chars = paras.map((t) => (seg ? [...seg.segment(t)].map((x) => x.segment) : Array.from(t)));
+    ps.forEach((p, i) => (p.innerHTML = `<span class="typed"></span><span class="rest">${esc(paras[i])}</span>`));
+    let pi = 0, ci = 0, timer, done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      ps.forEach((p, i) => (p.innerHTML = `<span class="typed">${esc(paras[i])}</span>`));
+      full.classList.add("typed-all");
+      rain(120);
+    };
+    const step = () => {
+      if (pi >= ps.length) return finish();
+      const list = chars[pi];
+      ci++;
+      const typed = list.slice(0, ci).join("");
+      ps.forEach((p) => p.classList.remove("writing"));
+      ps[pi].classList.add("writing");
+      ps[pi].firstChild.textContent = typed;
+      ps[pi].lastChild.textContent = list.slice(ci).join("");
+      const ch = list[ci - 1];
+      let wait = 70;
+      if ("，、".includes(ch)) wait = 260;
+      else if ("。！？!?：:…".includes(ch)) wait = 420;
+      else if (ch === "\n") wait = 300;
+      if (ci >= list.length) { pi++; ci = 0; wait = 650; }
+      timer = setTimeout(step, wait);
+    };
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return finish();
+    full.addEventListener("click", finish);
+    timer = setTimeout(step, 500);
+  }
   env.addEventListener("click", openEnv);
   env.addEventListener("keydown", (e) => (e.key === "Enter" || e.key === " ") && openEnv());
 
