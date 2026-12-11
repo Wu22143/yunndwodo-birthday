@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;700&family=Pacifico&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=20261209f" />
+  <link rel="stylesheet" href="style.css?v=20261211a" />
 </head>
 <body>
   <!-- Background: drifting clouds + particle canvas -->
@@ -58,6 +58,13 @@
   <!-- ③ Main content -->
   <main id="main" hidden>
     <header class="hero">
+      <svg class="rainbow" viewBox="0 0 1000 540" aria-hidden="true">
+        <g class="rainbow-arcs" fill="none" stroke-width="20" stroke-linecap="round">
+          <path d="M60 500 A440 440 0 0 1 940 500" stroke="#ffb3c7" style="--i:0" pathLength="1"/><path d="M79 500 A421 421 0 0 1 921 500" stroke="#ffcfa8" style="--i:1" pathLength="1"/><path d="M98 500 A402 402 0 0 1 902 500" stroke="#fff0a6" style="--i:2" pathLength="1"/><path d="M117 500 A383 383 0 0 1 883 500" stroke="#c9f0d2" style="--i:3" pathLength="1"/><path d="M136 500 A364 364 0 0 1 864 500" stroke="#bfe3ff" style="--i:4" pathLength="1"/><path d="M155 500 A345 345 0 0 1 845 500" stroke="#d9c8ff" style="--i:5" pathLength="1"/>
+        </g>
+        <path class="rb-cloud l" d="M0 60a30 30 0 0 1 22-29 40 40 0 0 1 72-14 32 32 0 0 1 54 14 26 26 0 0 1 22 29z" transform="translate(-20 455) scale(1.35)"/>
+        <path class="rb-cloud r" d="M0 60a30 30 0 0 1 22-29 40 40 0 0 1 72-14 32 32 0 0 1 54 14 26 26 0 0 1 22 29z" transform="translate(800 455) scale(1.35)"/>
+      </svg>
       <div class="hero-inner">
         <figure class="hero-art" id="heroArt" hidden>
           <div class="arch"><img id="heroImg" alt="" /></div>
@@ -226,7 +233,7 @@
   <!-- Lightbox -->
   <div class="lightbox" id="lightbox" hidden><img alt="" /><p></p></div>
 
-  <script src="config.js?v=20261209f"></script>
-  <script src="script.js?v=20261209f"></script>
+  <script src="config.js?v=20261211a"></script>
+  <script src="script.js?v=20261211a"></script>
 </body>
 </html>
