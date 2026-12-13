@@ -390,7 +390,7 @@ main { position: relative; z-index: 2; animation: fadeIn 1.2s ease both; }
   20% { opacity: .9; }
   100% { transform: translateY(-70px) scale(1); opacity: 0; }
 }
-@media (prefers-reduced-motion: reduce) { .tea, .pearl, .bubble-up: none; } }
+@media (prefers-reduced-motion: reduce) { .tea, .pearl, .bubble-up { animation: none; } }
 .links { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 16px; }
 .links a {
   text-decoration: none; color: var(--pink-600); background: #fff;
