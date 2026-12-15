@@ -424,3 +424,97 @@ main { position: relative; z-index: 2; animation: fadeIn 1.2s ease both; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* ===== 精修層：只覆蓋在原本樣式上，不改原檔 ===== */
+
+/* 1. 選字顏色、捲軸 */
+::selection { background: var(--pink-200); color: var(--ink); }
+html { scrollbar-color: var(--pink-200) transparent; scrollbar-width: thin; }
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-thumb { background: linear-gradient(var(--pink-200), var(--lav-200)); border-radius: 8px; }
+
+/* 2. 頂部閱讀進度條 */
+.progress {
+  position: fixed; top: 0; left: 0; right: 0; height: 4px; z-index: 56; pointer-events: none;
+  background: linear-gradient(90deg, #ffb3c7, #ffcfa8, #fff0a6, #c9f0d2, #bfe3ff, #d9c8ff);
+  transform-origin: left; transform: scaleX(var(--p, 0));
+  box-shadow: 0 1px 6px rgba(232, 93, 147, .25);
+}
+
+/* 3. 區塊標題：下方加一條細緻的雲朵分隔線 */
+.block h2 { position: relative; padding-bottom: 18px; margin-bottom: 14px; letter-spacing: .04em; }
+.block h2::after {
+  content: ""; position: absolute; left: 50%; bottom: 0; translate: -50% 0;
+  width: 150px; height: 12px;
+  background:
+    radial-gradient(circle, var(--pink-400) 0 3px, transparent 3.5px) center/12px 12px no-repeat,
+    linear-gradient(90deg, transparent, var(--pink-200)) left center/58px 2px no-repeat,
+    linear-gradient(90deg, var(--pink-200), transparent) right center/58px 2px no-repeat;
+}
+
+/* 4. 卡片質感：白色細邊 + 雙層柔和陰影 */
+:root {
+  --shadow: 0 1px 2px rgba(168, 51, 106, .06), 0 12px 32px -8px rgba(232, 93, 147, .22);
+  --edge: inset 0 0 0 1px rgba(255, 255, 255, .9);
+}
+.timeline li, .bubble, .lock-card, .countdown div, .links a, .fab button {
+  box-shadow: var(--edge), var(--shadow);
+}
+
+/* 5. 時間軸：線條隨捲動畫出、節點改成小圓點、卡片逐張浮現 */
+.timeline::before { transform-origin: top; transform: scaleY(var(--tl, 0)); transition: transform .15s linear; }
+.timeline li::before {
+  content: ""; left: -25px; top: 22px; width: 14px; height: 14px; border-radius: 50%;
+  background: #fff; border: 3px solid var(--pink-400);
+  box-shadow: 0 0 0 4px rgba(255, 143, 184, .18);
+  transition: background .4s, transform .4s;
+}
+.timeline li.lit::before { background: var(--pink-400); transform: scale(1.1); }
+.timeline li:last-child::before { border-color: var(--lav-400); box-shadow: 0 0 0 5px rgba(185, 162, 255, .25); }
+.timeline li {
+  opacity: 0; translate: 0 18px;
+  transition: opacity .7s ease, translate .7s ease, box-shadow .3s, transform .3s;
+}
+.timeline li.lit { opacity: 1; translate: 0 0; }
+@media (hover: hover) {
+  .timeline li:hover { transform: translateY(-3px); box-shadow: var(--edge), 0 18px 40px -10px rgba(232, 93, 147, .32); }
+}
+.timeline .t-date {
+  display: inline-block; background: var(--pink-50); padding: 0 10px; border-radius: 999px;
+  border: 1px solid var(--pink-100); margin-bottom: 4px;
+}
+
+/* 6. 信封：💗 換成蠟封章，信紙加淡淡橫線 */
+.seal {
+  width: 54px; height: 54px; border-radius: 50%; font-size: 0;
+  background: radial-gradient(circle at 35% 30%, #ff9cc0, #e85d93 55%, #b8356d);
+  box-shadow: 0 3px 8px rgba(168, 51, 106, .4), inset 0 -3px 6px rgba(0, 0, 0, .15), inset 0 2px 3px rgba(255, 255, 255, .4);
+}
+.seal::before { /* 貓掌印 */
+  content: ""; position: absolute; inset: 13px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='%23fff' fill-opacity='.88'%3E%3Cpath d='M50 50c-14 0-28 15-28 28 0 9 7 13 15 13 6 0 9-3 13-3s7 3 13 3c8 0 15-4 15-13 0-13-14-28-28-28z'/%3E%3Cellipse cx='18' cy='42' rx='9' ry='12' transform='rotate(-25 18 42)'/%3E%3Cellipse cx='36' cy='22' rx='9.5' ry='13' transform='rotate(-8 36 22)'/%3E%3Cellipse cx='64' cy='22' rx='9.5' ry='13' transform='rotate(8 64 22)'/%3E%3Cellipse cx='82' cy='42' rx='9' ry='12' transform='rotate(25 82 42)'/%3E%3C/svg%3E") center/contain no-repeat;
+  filter: drop-shadow(0 -1px 0 rgba(0, 0, 0, .18));
+}
+.seal::after {
+  content: ""; position: absolute; inset: 6px; border-radius: 50%; border: 1.5px dashed rgba(255, 255, 255, .45);
+}
+.paper {
+  background:
+    repeating-linear-gradient(transparent 0 27px, rgba(232, 93, 147, .09) 27px 28px),
+    var(--cream);
+  box-shadow: 0 2px 10px rgba(168, 51, 106, .12);
+}
+
+/* 7. 首頁名字：加一圈柔光 */
+.hero-name { text-shadow: 0 4px 0 var(--pink-400), 0 8px 24px rgba(232, 93, 147, .45), 0 0 60px rgba(255, 255, 255, .8); }
+
+/* 8. 往下滑提示：改成小膠囊 */
+.scroll-hint {
+  background: rgba(255, 255, 255, .7); backdrop-filter: blur(6px);
+  padding: 6px 18px; border-radius: 999px; box-shadow: var(--edge), var(--shadow); font-size: .95rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timeline::before { transform: none; }
+  .timeline li { opacity: 1; translate: 0 0; }
+}

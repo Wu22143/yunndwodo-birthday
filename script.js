@@ -561,3 +561,29 @@
     polaroid.classList.add("wiggle");
   });
 })();
+
+/* 精修層：進度條 + 時間軸隨捲動 */
+(() => {
+  const bar = document.createElement("div");
+  bar.className = "progress";
+  document.body.appendChild(bar);
+
+  const tick = () => {
+    const h = document.documentElement;
+    const max = h.scrollHeight - innerHeight;
+    bar.style.setProperty("--p", max > 0 ? Math.min(1, scrollY / max) : 0);
+
+    const tl = document.getElementById("timelineList");
+    if (tl && tl.offsetParent) {
+      const r = tl.getBoundingClientRect();
+      const mark = innerHeight * 0.75;
+      tl.style.setProperty("--tl", Math.max(0, Math.min(1, (mark - r.top) / r.height)));
+      tl.querySelectorAll("li").forEach((li) => {
+        if (li.getBoundingClientRect().top < mark) li.classList.add("lit");
+      });
+    }
+  };
+  addEventListener("scroll", () => requestAnimationFrame(tick), { passive: true });
+  addEventListener("resize", tick);
+  setInterval(tick, 500); // 開場後主內容才出現，定期補算一次
+})();
