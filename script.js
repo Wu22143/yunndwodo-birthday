@@ -293,7 +293,7 @@
 
   /* ---------- Timeline ---------- */
   $("#timelineList").innerHTML = C.timeline
-    .map((t) => `<li><div class="t-date">${esc(t.date)}</div><div class="t-title">${esc(t.title)}</div><div class="t-text">${esc(t.text)}</div></li>`)
+    .map((t) => `<li><span class="t-node" aria-hidden="true"></span><div class="t-card"><div class="t-date">${esc(t.date)}</div><div class="t-title">${esc(t.title)}</div><div class="t-text">${esc(t.text)}</div></div></li>`)
     .join("");
 
   /* ---------- Blessing with 奶凍捲 ---------- */

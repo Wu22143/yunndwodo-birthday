@@ -21,8 +21,8 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☁️</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;700&family=Pacifico&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=20261215a" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600&family=Huninn&family=Noto+Sans+TC:wght@400;700&family=Pacifico&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=20261216j" />
 </head>
 <body>
   <!-- Background: drifting clouds + particle canvas -->
@@ -58,6 +58,28 @@
   <!-- ③ Main content -->
   <main id="main" hidden>
     <header class="hero">
+      <!-- 神族的天上神殿：兩根愛奧尼亞柱，從雲裡立起來 -->
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <defs>
+          <linearGradient id="plStone" x1="0" x2="1"><stop offset="0" stop-color="#e6dcfb"/><stop offset=".38" stop-color="#ffffff"/><stop offset=".55" stop-color="#fcf9ff"/><stop offset="1" stop-color="#d9cdf5"/></linearGradient>
+          <symbol id="pillar" viewBox="0 0 140 700">
+            <path d="M32 47H108L112 600H28Z" fill="url(#plStone)"/>
+            <g stroke="#c9b6ee" stroke-opacity=".5" stroke-width="2"><path d="M42 54 40.8 596"/><path d="M52 54 50.1 596"/><path d="M62 54 61.2 596"/><path d="M70 54V596"/><path d="M78 54 78.8 596"/><path d="M88 54 89.9 596"/><path d="M98 54 99.2 596"/></g>
+            <rect x="30" y="36" width="80" height="8" fill="url(#plStone)"/>
+            <rect x="30" y="44" width="80" height="3" fill="#eec46a"/>
+            <rect x="22" y="10" width="96" height="16" rx="3" fill="url(#plStone)"/>
+            <g stroke="#eec46a" stroke-width="1.8"><circle cx="24" cy="25" r="14" fill="url(#plStone)"/><circle cx="116" cy="25" r="14" fill="url(#plStone)"/><circle cx="24" cy="25" r="8" fill="none"/><circle cx="116" cy="25" r="8" fill="none"/></g>
+            <circle cx="24" cy="25" r="3" fill="#eec46a"/><circle cx="116" cy="25" r="3" fill="#eec46a"/>
+            <rect x="12" y="0" width="116" height="11" rx="2" fill="url(#plStone)" stroke="#eec46a" stroke-width="1.2"/>
+            <rect x="22" y="600" width="96" height="9" rx="4.5" fill="url(#plStone)"/>
+            <rect x="16" y="608" width="108" height="11" rx="5.5" fill="url(#plStone)"/>
+            <rect x="10" y="618" width="120" height="16" fill="url(#plStone)"/>
+            <path d="M0 700a26 26 0 0 1 14-46a34 34 0 0 1 58-22a30 30 0 0 1 52 10a24 24 0 0 1 16 40V700Z" fill="#fff"/>
+          </symbol>
+        </defs>
+      </svg>
+      <svg class="pillar l" viewBox="0 0 140 700" aria-hidden="true"><use href="#pillar"/></svg>
+      <svg class="pillar r" viewBox="0 0 140 700" aria-hidden="true"><use href="#pillar"/></svg>
       <svg class="rainbow" viewBox="0 0 1000 540" aria-hidden="true">
         <g class="rainbow-arcs" fill="none" stroke-width="20" stroke-linecap="round">
           <path d="M60 500 A440 440 0 0 1 940 500" stroke="#ffb3c7" style="--i:0" pathLength="1"/><path d="M79 500 A421 421 0 0 1 921 500" stroke="#ffcfa8" style="--i:1" pathLength="1"/><path d="M98 500 A402 402 0 0 1 902 500" stroke="#fff0a6" style="--i:2" pathLength="1"/><path d="M117 500 A383 383 0 0 1 883 500" stroke="#c9f0d2" style="--i:3" pathLength="1"/><path d="M136 500 A364 364 0 0 1 864 500" stroke="#bfe3ff" style="--i:4" pathLength="1"/><path d="M155 500 A345 345 0 0 1 845 500" stroke="#d9c8ff" style="--i:5" pathLength="1"/>
@@ -79,6 +101,7 @@
     </header>
 
     <section id="cake" class="block">
+      <p class="kicker">Make a wish</p>
       <h2>🎂 許下願望，再吹熄蠟燭吧</h2>
       <p class="muted">點蠟燭把火吹熄，或是對著麥克風「呼～」</p>
       <div class="cake-wrap">
@@ -178,11 +201,13 @@
     </section>
 
     <section id="timeline" class="block">
+      <p class="kicker">Our story so far</p>
       <h2>☁️ 和 <span data-nick></span> 的這幾年</h2>
       <ol class="timeline" id="timelineList"></ol>
     </section>
 
     <section id="blessing" class="block" hidden>
+      <p class="kicker">From the little one</p>
       <h2 id="blessingTitle"></h2>
       <div class="blessing">
         <figure class="polaroid">
@@ -195,11 +220,13 @@
     </section>
 
     <section id="gallery" class="block" hidden>
+      <p class="kicker">Memories</p>
       <h2 id="galleryTitle">📸 相簿</h2>
       <div class="gallery" id="galleryGrid"></div>
     </section>
 
     <section id="letter" class="block">
+      <p class="kicker">A letter for you</p>
       <h2 id="letterTitle"></h2>
       <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="打開信封">
         <div class="env-back"></div>
@@ -212,6 +239,7 @@
     </section>
 
     <footer class="footer">
+      <p class="goodnight"><span>Happy birthday!</span> <span>May all your wishes come true.</span></p>
       <div class="links" id="links"></div>
       <p class="footer-line"><span id="footerText"></span><img class="footer-gif" src="assets/duoduo-sip.gif" alt="" width="128" height="128" /></p>
       <div class="boba" id="boba" aria-hidden="true">
@@ -234,6 +262,6 @@
   <div class="lightbox" id="lightbox" hidden><img alt="" /><p></p></div>
 
   <script src="config.js?v=20261215a"></script>
-  <script src="script.js?v=20261216a"></script>
+  <script src="script.js?v=20261216e"></script>
 </body>
 </html>

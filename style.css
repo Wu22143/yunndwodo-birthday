@@ -236,23 +236,34 @@ main { position: relative; z-index: 2; animation: fadeIn 1.2s ease both; }
 @keyframes smoke { to { transform: translate(-6px, -40px) scale(3); opacity: 0; } }
 .wish-msg { text-align: center; margin-top: 20px; font-size: 1.15rem; color: var(--pink-600); animation: fadeIn 1s; }
 
-/* ===== Timeline ===== */
-.timeline { list-style: none; position: relative; margin-top: 24px; padding-left: 28px; }
+/* ===== Timeline：中間一條線，卡片左右交錯，節點是四角星 ===== */
+.timeline { list-style: none; position: relative; max-width: 860px; margin: 28px auto 0; padding: 6px 0; }
 .timeline::before {
-  content: ""; position: absolute; left: 9px; top: 6px; bottom: 6px; width: 3px;
+  content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 3px; translate: -50% 0;
   background: linear-gradient(var(--pink-400), var(--lav-400)); border-radius: 3px;
 }
-.timeline li {
-  position: relative; background: var(--card); backdrop-filter: blur(6px);
-  border-radius: var(--radius); padding: 16px 20px; margin-bottom: 18px; box-shadow: var(--shadow);
+.timeline li { position: relative; width: 50%; padding: 0 44px 30px 0; text-align: right; }
+.timeline li:nth-child(even) { margin-left: 50%; padding: 0 0 30px 44px; text-align: left; }
+.t-node { position: absolute; top: 16px; right: -13px; width: 26px; height: 26px; z-index: 1; }
+.timeline li:nth-child(even) .t-node { right: auto; left: -13px; }
+.t-node::before {
+  content: ""; position: absolute; inset: 0; background: var(--pink-200);
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
 }
-.timeline li::before {
-  content: "☁️"; position: absolute; left: -32px; top: 14px; font-size: 1.1rem;
+.t-card {
+  display: inline-block; text-align: left; max-width: 380px;
+  background: var(--card); backdrop-filter: blur(6px);
+  border-radius: var(--radius); padding: 16px 20px; box-shadow: var(--shadow);
 }
 .timeline .t-date { font-size: .85rem; color: var(--pink-600); letter-spacing: .1em; }
 .timeline .t-title { font-size: 1.15rem; font-weight: 700; }
 .timeline .t-text { color: var(--ink-soft); }
-.timeline li:last-child { background: linear-gradient(135deg, #fff, var(--pink-100)); border: 2px solid var(--pink-200); }
+.timeline li:last-child .t-card { background: linear-gradient(135deg, #fff, var(--pink-100)); border: 2px solid var(--pink-200); }
+@media (max-width: 700px) {
+  .timeline::before { left: 13px; }
+  .timeline li, .timeline li:nth-child(even) { width: auto; margin-left: 0; padding: 0 0 22px 42px; text-align: left; }
+  .t-node, .timeline li:nth-child(even) .t-node { left: 0; right: auto; }
+}
 
 /* ===== Blessing with 奶凍捲 ===== */
 .blessing {
@@ -457,27 +468,25 @@ html { scrollbar-color: var(--pink-200) transparent; scrollbar-width: thin; }
   --shadow: 0 1px 2px rgba(168, 51, 106, .06), 0 12px 32px -8px rgba(232, 93, 147, .22);
   --edge: inset 0 0 0 1px rgba(255, 255, 255, .9);
 }
-.timeline li, .bubble, .lock-card, .countdown div, .links a, .fab button {
+.t-card, .bubble, .lock-card, .countdown div, .links a, .fab button {
   box-shadow: var(--edge), var(--shadow);
 }
 
-/* 5. 時間軸：線條隨捲動畫出、節點改成小圓點、卡片逐張浮現 */
+/* 5. 時間軸：線條隨捲動畫出、四角星逐顆亮起（生日那顆是金色）、卡片逐張浮現 */
 .timeline::before { transform-origin: top; transform: scaleY(var(--tl, 0)); transition: transform .15s linear; }
-.timeline li::before {
-  content: ""; left: -25px; top: 22px; width: 14px; height: 14px; border-radius: 50%;
-  background: #fff; border: 3px solid var(--pink-400);
-  box-shadow: 0 0 0 4px rgba(255, 143, 184, .18);
-  transition: background .4s, transform .4s;
-}
-.timeline li.lit::before { background: var(--pink-400); transform: scale(1.1); }
-.timeline li:last-child::before { border-color: var(--lav-400); box-shadow: 0 0 0 5px rgba(185, 162, 255, .25); }
-.timeline li {
+.t-node { filter: drop-shadow(0 1px 2px rgba(168, 51, 106, .25)); transition: filter .5s, scale .5s; }
+.t-node::before { transition: background .5s; }
+.timeline li.lit .t-node { scale: 1.2; filter: drop-shadow(0 0 8px rgba(255, 143, 184, .85)); }
+.timeline li.lit .t-node::before { background: var(--pink-400); }
+.timeline li:last-child.lit .t-node { scale: 1.35; filter: drop-shadow(0 0 10px rgba(255, 207, 110, .95)); }
+.timeline li:last-child.lit .t-node::before { background: var(--gold); }
+.t-card {
   opacity: 0; translate: 0 18px;
   transition: opacity .7s ease, translate .7s ease, box-shadow .3s, transform .3s;
 }
-.timeline li.lit { opacity: 1; translate: 0 0; }
+.timeline li.lit .t-card { opacity: 1; translate: 0 0; }
 @media (hover: hover) {
-  .timeline li:hover { transform: translateY(-3px); box-shadow: var(--edge), 0 18px 40px -10px rgba(232, 93, 147, .32); }
+  .t-card:hover { transform: translateY(-3px); box-shadow: var(--edge), 0 18px 40px -10px rgba(232, 93, 147, .32); }
 }
 .timeline .t-date {
   display: inline-block; background: var(--pink-50); padding: 0 10px; border-radius: 999px;
@@ -516,5 +525,51 @@ html { scrollbar-color: var(--pink-200) transparent; scrollbar-width: thin; }
 
 @media (prefers-reduced-motion: reduce) {
   .timeline::before { transform: none; }
-  .timeline li { opacity: 1; translate: 0 0; }
+  .t-card { opacity: 1; translate: 0 0; }
 }
+
+/* 9. 頁尾的一句晚安 */
+.goodnight {
+  font-family: "Cormorant Garamond", "Times New Roman", serif; font-style: italic; font-weight: 600;
+  font-size: clamp(1.6rem, 5vw, 2.3rem); line-height: 1.3; color: var(--pink-600);
+  margin-bottom: 18px; text-wrap: balance;
+  text-shadow: 0 0 18px rgba(255, 255, 255, .8);
+}
+.goodnight span { display: inline-block; }
+
+/* 10. 區塊標題上方的英文小標 */
+.block .kicker {
+  text-align: center; margin-bottom: 0;
+  font-family: "Cormorant Garamond", "Times New Roman", serif; font-style: italic; font-weight: 600;
+  font-size: 1.3rem; letter-spacing: .12em; color: var(--pink-600);
+} /* 窄螢幕時在兩句之間換行，不從句子中間斷開 */
+
+/* ===== 11. 神族元素：天上神殿的柱子、月桂枝 ===== */
+/* 兩根愛奧尼亞柱從雲裡立起，站在首頁左右兩側 */
+.pillar {
+  position: absolute; bottom: 5%; z-index: 0; pointer-events: none;
+  height: min(68vh, 600px); width: auto; aspect-ratio: 140 / 700; opacity: .85;
+  filter: drop-shadow(0 10px 18px rgba(185, 162, 255, .28));
+  animation: pillarFloat 7s ease-in-out infinite alternate;
+}
+.pillar.l { left: max(1.5vw, calc(50% - 680px)); }
+.pillar.r { right: max(1.5vw, calc(50% - 680px)); animation-delay: -3.5s; }
+@keyframes pillarFloat { from { translate: 0 0; } to { translate: 0 -10px; } }
+@media (max-width: 1000px) {
+  .pillar { height: min(50vh, 440px); opacity: .55; }
+  .pillar.l { left: -28px; }
+  .pillar.r { right: -28px; }
+}
+@media (max-width: 600px) {
+  .pillar { height: 20vh; bottom: 1%; opacity: .65; }
+  .pillar.l { left: 6px; }
+  .pillar.r { right: 6px; }
+}
+
+
+/* 英文小標兩側各一枝金色月桂，呼應頭冠上的金枝 */
+.block .kicker::before, .block .kicker::after {
+  content: ""; display: inline-block; width: 36px; height: 16px; vertical-align: -.1em; margin: 0 10px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 18' fill='%23e5b452'%3E%3Cpath d='M3 12Q18 5 37 8' fill='none' stroke='%23e5b452' stroke-width='1.2'/%3E%3Cellipse cx='10' cy='7' rx='4' ry='1.7' transform='rotate(-35 10 7)'/%3E%3Cellipse cx='12' cy='12.2' rx='4' ry='1.7' transform='rotate(22 12 12.2)'/%3E%3Cellipse cx='20' cy='4.6' rx='4' ry='1.7' transform='rotate(-28 20 4.6)'/%3E%3Cellipse cx='22' cy='9.6' rx='4' ry='1.7' transform='rotate(16 22 9.6)'/%3E%3Cellipse cx='30' cy='3.8' rx='3.5' ry='1.5' transform='rotate(-18 30 3.8)'/%3E%3Cellipse cx='31' cy='8.9' rx='3.5' ry='1.5' transform='rotate(10 31 8.9)'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.block .kicker::before { scale: -1 1; }
