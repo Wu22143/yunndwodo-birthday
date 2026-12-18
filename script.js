@@ -588,3 +588,61 @@
   addEventListener("resize", tick);
   setInterval(tick, 500); // 開場後主內容才出現，定期補算一次
 })();
+
+/* 奧林匹斯背景層 */
+(() => {
+  const NS = "http://www.w3.org/2000/svg";
+  const gold = "#eec46a";
+
+  // 共用的大理石漸層與圖形
+  const defs = `
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <linearGradient id="olStone" x1="0" x2="1"><stop offset="0" stop-color="#e6dcfb"/><stop offset=".4" stop-color="#fff"/><stop offset="1" stop-color="#dccff7"/></linearGradient>
+    <symbol id="olTemple" viewBox="0 0 220 170">
+      <path d="M14 44 110 8 206 44Z" fill="url(#olStone)"/>
+      <path d="M38 38 110 15 182 38Z" fill="none" stroke="#c9b6ee" stroke-opacity=".6" stroke-width="1.5"/>
+      <circle cx="110" cy="8" r="4" fill="${gold}"/><circle cx="14" cy="44" r="3" fill="${gold}"/><circle cx="206" cy="44" r="3" fill="${gold}"/>
+      <rect x="16" y="44" width="188" height="7" fill="url(#olStone)"/>
+      <rect x="16" y="51" width="188" height="2.5" fill="${gold}"/>
+      <rect x="20" y="53.5" width="180" height="6" fill="url(#olStone)"/>
+      ${[30, 58, 86, 120, 148, 176].map((x) => `
+        <rect x="${x - 2}" y="59.5" width="18" height="4" rx="1" fill="url(#olStone)"/>
+        <rect x="${x}" y="63" width="14" height="54" fill="url(#olStone)"/>
+        <path d="M${x + 4.5} 64V116M${x + 9.5} 64V116" stroke="#c9b6ee" stroke-opacity=".55" stroke-width="1.2"/>`).join("")}
+      <rect x="14" y="117" width="192" height="6" fill="url(#olStone)"/>
+      <rect x="8" y="123" width="204" height="7" fill="url(#olStone)"/>
+      <path d="M0 170a22 22 0 0 1 20-34a30 30 0 0 1 50-14a34 34 0 0 1 58 2a28 28 0 0 1 50 4a24 24 0 0 1 42 22a14 14 0 0 1 0 20Z" fill="#fff"/>
+    </symbol>
+  </defs></svg>`;
+
+  const layer = document.createElement("div");
+  layer.className = "olympus";
+  layer.setAttribute("aria-hidden", "true");
+  layer.innerHTML = defs;
+  const sky = document.querySelector(".sky");
+  document.body.insertBefore(layer, sky || document.body.firstChild);
+
+  const use = (id, vb) => `<svg viewBox="${vb}"><use href="#${id}"/></svg>`;
+  const add = (cls, html, vars) => {
+    const el = document.createElement("div");
+    el.className = cls;
+    el.innerHTML = html;
+    el.style.cssText = vars;
+    layer.appendChild(el);
+    return el;
+  };
+
+  const small = innerWidth < 600;
+
+  // 遠近不同的三座神殿：越遠越小、越淡、越慢
+  [
+    { top: 14, w: 230, o: .55, b: 0, d: 150, delay: -40 },
+    { top: 46, w: 150, o: .4, b: .8, d: 210, delay: -150 },
+    { top: 72, w: 190, o: .5, b: .3, d: 180, delay: -95 },
+  ].slice(0, small ? 2 : 3).forEach((t) => {
+    add("ol-temple", use("olTemple", "0 0 220 170"),
+      `top:${t.top}%;--w:${t.w}px;--o:${t.o};--b:${t.b}px;--d:${t.d}s;--delay:${t.delay}s`);
+  });
+
+
+})();

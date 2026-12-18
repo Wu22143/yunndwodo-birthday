@@ -573,3 +573,22 @@ html { scrollbar-color: var(--pink-200) transparent; scrollbar-width: thin; }
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 18' fill='%23e5b452'%3E%3Cpath d='M3 12Q18 5 37 8' fill='none' stroke='%23e5b452' stroke-width='1.2'/%3E%3Cellipse cx='10' cy='7' rx='4' ry='1.7' transform='rotate(-35 10 7)'/%3E%3Cellipse cx='12' cy='12.2' rx='4' ry='1.7' transform='rotate(22 12 12.2)'/%3E%3Cellipse cx='20' cy='4.6' rx='4' ry='1.7' transform='rotate(-28 20 4.6)'/%3E%3Cellipse cx='22' cy='9.6' rx='4' ry='1.7' transform='rotate(16 22 9.6)'/%3E%3Cellipse cx='30' cy='3.8' rx='3.5' ry='1.5' transform='rotate(-18 30 3.8)'/%3E%3Cellipse cx='31' cy='8.9' rx='3.5' ry='1.5' transform='rotate(10 31 8.9)'/%3E%3C/svg%3E") center/contain no-repeat;
 }
 .block .kicker::before { scale: -1 1; }
+
+/* ===== 奧林匹斯背景層：遠方雲上的神殿 ===== */
+.olympus { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+
+/* 遠方神殿：坐在雲上，像雲一樣慢慢飄過天空 */
+.ol-temple {
+  position: absolute; left: 0; width: var(--w, 220px); height: auto;
+  opacity: var(--o, .6); filter: blur(var(--b, 0px)) drop-shadow(0 8px 14px rgba(185, 162, 255, .25));
+  animation: olDrift var(--d, 160s) linear var(--delay, 0s) infinite;
+}
+.ol-temple > svg { display: block; width: 100%; height: auto; animation: olBob 6s ease-in-out infinite alternate; }
+@keyframes olDrift { from { transform: translateX(-120%); } to { transform: translateX(calc(100vw + 20px)); } }
+@keyframes olBob { to { translate: 0 -8px; } }
+
+@media (max-width: 600px) { .ol-temple { --w: 150px !important; } }
+@media (prefers-reduced-motion: reduce) {
+  .ol-temple, .ol-temple > svg { animation: none; }
+  .ol-temple { transform: translateX(10vw); }
+}
