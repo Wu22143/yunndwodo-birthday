@@ -13,6 +13,8 @@ window.BIRTHDAY_CONFIG = {
   // true = 生日前打開連結只會看到倒數，當天才解鎖
   // （網址後面加 ?preview 可以跳過鎖定預覽，例如 .../index.html?preview）
   lockUntilBirthday: true,
+  // 幾點解鎖（台灣時間，24 小時制）
+  unlockTime: "14:00",
 
   // 誰幫她慶生（顯示在頁尾與信件署名）
   fromName: "Wu22143",

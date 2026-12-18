@@ -9,8 +9,8 @@
   $$("[data-nick]").forEach((el) => (el.textContent = C.nickname));
 
   const [by, bm, bd] = C.birthday.split("-").map(Number);
-  // 固定用台灣時間（UTC+8）的午夜解鎖，不管在哪個時區打開都同一刻解鎖
-  const birthday = new Date(`${C.birthday}T00:00:00+08:00`);
+  // 固定用台灣時間（UTC+8）解鎖，不管在哪個時區打開都同一刻解鎖
+  const birthday = new Date(`${C.birthday}T${C.unlockTime || "00:00"}:00+08:00`);
 
   /* ---------- Particle canvas (snow / confetti / hearts) ---------- */
   const cv = $("#fx");
